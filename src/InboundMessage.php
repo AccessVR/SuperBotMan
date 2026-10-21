@@ -20,5 +20,6 @@ final readonly class InboundMessage
         public array $context,
         public ?UploadedFile $attachment = null,
         public array $raw = [],
+        public ?string $attachmentId = null,
     ) {}
 }

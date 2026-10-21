@@ -91,6 +91,20 @@ return [
     // Input placeholder text.
     'placeholderText' => 'Send a message...',
 
+    // Added to a reply that stopped at the agent's step limit before it
+    // finished, so the visitor knows it can carry on.
+    'stepLimitNotice' => 'I ran out of steps before finishing this. Reply "continue" and I\'ll pick up where I left off.',
+
+    // Lets a visitor attach one file to a message: ['endpoint' => '/chat-attachments'].
+    // Null hides the attach button. A page may set its own `attachments`,
+    // which wins over this one. The endpoint belongs to the host:
+    //   POST {endpoint}              {fileName, size} -> {id, name, upload: {url, method, headers}}
+    //   POST {endpoint}/{id}/finish  after the widget sends the file to upload.url
+    //   GET  {endpoint}/{id}         -> {id, name, state, ready, failed}
+    // The widget holds Send until `ready`, then sends the message with the id,
+    // which the host's describeAttachment() turns back into a description.
+    'attachments' => null,
+
     // Determine if message times should be shown.
     'displayMessageTime' => true,
 

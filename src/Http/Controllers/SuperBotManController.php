@@ -13,6 +13,7 @@ use OrchestrateXR\SuperBotMan\ClientActionBag;
 use OrchestrateXR\SuperBotMan\Contracts\AgentDispatcher;
 use OrchestrateXR\SuperBotMan\Contracts\Channel;
 use OrchestrateXR\SuperBotMan\Facades\SuperBotMan;
+use OrchestrateXR\SuperBotMan\InboundMessage;
 use OrchestrateXR\SuperBotMan\Jobs\RunAgentTurn;
 use OrchestrateXR\SuperBotMan\Support\ConversationTitler;
 use Symfony\Component\HttpFoundation\Response;
@@ -183,6 +184,28 @@ class SuperBotManController
             }
         }
 
+        if ($attachment = $this->describeAttachment($inbound)) {
+            $base['attachment'] = $attachment;
+        }
+
         return $base;
+    }
+
+    /**
+     * The widget uploads an attachment through the host's attachments
+     * endpoint before the message is sent, so a message carries only the
+     * id the host issued. The host turns it back into something the agent
+     * can act on, and the description reaches renderUserPrompt() with the
+     * rest of the context.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function describeAttachment(InboundMessage $inbound): ?array
+    {
+        if ($inbound->attachmentId === null || $inbound->user === null) {
+            return null;
+        }
+
+        return SuperBotMan::describeAttachment($inbound->attachmentId, $inbound->user);
     }
 }

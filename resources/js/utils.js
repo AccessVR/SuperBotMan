@@ -46,7 +46,7 @@ export const api = ({chatServer = window.superbotmanWidget.chatServer, text, int
     const postData = {
         userId: window.superbotmanWidget.userId,
         message: text,
-        attachment: attachment,
+        attachmentId: attachment?.id ?? '',
         interactive: interactive ? '1' : '0',
         context: JSON.stringify(window.superbotmanWidget.context || {}),
     }

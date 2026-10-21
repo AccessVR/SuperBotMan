@@ -255,6 +255,11 @@ class SuperBotManConfigurator implements SuperBotManConfiguratorContract
         return $text;
     }
 
+    public function describeAttachment(string $attachmentId, Authenticatable $user): ?array
+    {
+        return null;
+    }
+
     /**
      * Hosts with session-derived authorization state (an active
      * tenant/team id, locale, ...) override this trio so queued turns

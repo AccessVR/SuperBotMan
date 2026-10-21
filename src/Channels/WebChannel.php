@@ -35,6 +35,7 @@ class WebChannel implements Channel
             context: $context,
             attachment: $request->file('attachment'),
             raw: $request->all(),
+            attachmentId: $request->filled('attachmentId') ? (string) $request->input('attachmentId') : null,
         );
     }
 

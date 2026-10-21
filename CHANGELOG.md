@@ -2,6 +2,28 @@
 
 All notable changes to `super-botman` (formerly `botman-chat-sdk`) will be documented in this file.
 
+## [0.4.1] — Step limits
+
+### Fixed
+
+- **A turn that hits its step limit no longer breaks the conversation.** Laravel AI's database store saved the last step's tool calls without their results, and the provider then refused every later turn ("`tool_use` ids were found without `tool_result` blocks"). `PairedToolHistoryStore` replaces the stock store and replays only calls and results that pair up, which also repairs conversations already saved that way. A host that binds its own store keeps it.
+
+### Added
+
+- **A reply that ran out of steps says so.** When a turn stops with tool calls unanswered, `LaravelAiDispatcher` appends the new `stepLimitNotice` config, which by default invites the visitor to reply "continue".
+
+## [0.4.0] — Attachments
+
+### Added
+
+- **Visitors can attach a file to a message.** A paperclip in the composer appears when the host sets the new `attachments` config, widget-wide or per page. The file uploads as soon as it is picked, through three host routes: start (returns a presigned upload target), finish, and status. The composer shows its progress, and Send stays disabled until the host reports it `ready`. The README documents the protocol.
+- **`describeAttachment(string $attachmentId, Authenticatable $user): ?array`** on the configurator contract turns the id a message carries into a description, which reaches `renderUserPrompt()` as the context's `attachment` entry. The default returns null, so installs without the config are unaffected.
+- `InboundMessage::$attachmentId`, read by `WebChannel` from the `attachmentId` field.
+
+### Changed
+
+- The widget's `api()` sends `attachmentId` (the attachment's `id`) instead of posting the attachment object as a form field, which serialized to a useless string.
+
 ## [0.3.0] — Light and dark themes
 
 ### Added

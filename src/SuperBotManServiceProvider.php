@@ -5,12 +5,15 @@ namespace OrchestrateXR\SuperBotMan;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Ai\Contracts\ConversationStore;
+use Laravel\Ai\Storage\DatabaseConversationStore;
 use OrchestrateXR\SuperBotMan\Console\Commands\ChatCommand;
 use OrchestrateXR\SuperBotMan\Contracts\AgentDispatcher;
 use OrchestrateXR\SuperBotMan\Contracts\SuperBotManConfigurator as SuperBotManConfiguratorContract;
 use OrchestrateXR\SuperBotMan\Dispatchers\LaravelAiDispatcher;
 use OrchestrateXR\SuperBotMan\Http\Controllers\ConversationsController;
 use OrchestrateXR\SuperBotMan\Http\Controllers\SuperBotManController;
+use OrchestrateXR\SuperBotMan\Support\PairedToolHistoryStore;
 
 class SuperBotManServiceProvider extends ServiceProvider
 {
@@ -26,6 +29,11 @@ class SuperBotManServiceProvider extends ServiceProvider
         );
 
         $this->app->singleton(AgentDispatcher::class, LaravelAiDispatcher::class);
+
+        // Only the stock store is swapped; a host that binds its own keeps it.
+        $this->app->extend(ConversationStore::class, fn (ConversationStore $store) => $store::class === DatabaseConversationStore::class
+            ? new PairedToolHistoryStore
+            : $store);
 
         Blade::directive('superbotman', function (string $expression) {
             return "<?php echo \OrchestrateXR\SuperBotMan\Facades\SuperBotMan::widget({$expression}); ?>";

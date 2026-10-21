@@ -55,8 +55,27 @@ class LaravelAiDispatcher implements AgentDispatcher
         $response = $agent->prompt($prompt);
 
         return new AgentRunResult(
-            text: (string) $response->text,
+            text: $this->replyText($response),
             conversationId: (string) ($response->conversationId ?? ''),
         );
+    }
+
+    /**
+     * A turn that reaches its step limit stops with tool calls still
+     * unanswered, usually mid-sentence ("Let me pull a bit more detail…").
+     * Saying so, and that the visitor can have it carry on, beats leaving
+     * them to guess whether it finished.
+     */
+    protected function replyText(AgentResponse $response): string
+    {
+        $text = (string) $response->text;
+
+        $unanswered = $response->toolCalls->pluck('id')->diff($response->toolResults->pluck('id'));
+
+        if ($unanswered->isEmpty()) {
+            return $text;
+        }
+
+        return trim($text."\n\n".config('super-botman.stepLimitNotice'));
     }
 }

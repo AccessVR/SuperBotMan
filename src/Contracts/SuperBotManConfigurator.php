@@ -142,6 +142,17 @@ interface SuperBotManConfigurator
     public function renderUserText(string $text): string;
 
     /**
+     * Describe a file the visitor attached to their message, by the id the
+     * host's attachments endpoint issued when the widget uploaded it (see the
+     * `attachments` config). The returned array reaches renderUserPrompt() as
+     * the context's `attachment` entry. Return null for an id this user may
+     * not reference, and the attachment is ignored.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function describeAttachment(string $attachmentId, Authenticatable $user): ?array;
+
+    /**
      * Capture request-scoped state a queued turn needs to reproduce on
      * the worker — state the HTTP middleware normally derives from the
      * session (an active tenant/team id, locale, ...) that a queue

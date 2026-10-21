@@ -26,5 +26,8 @@
     "vite": "^6.1.0",
     "vue": "^3.3.13",
     "vuex": "^4.1.0"
+  },
+  "overrides": {
+    "postcss-selector-parser": "^7.1.6"
   }
 }

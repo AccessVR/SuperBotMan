@@ -20,6 +20,7 @@ use OrchestrateXR\SuperBotMan\AgentRegistry;
  * @method static string renderAssistantText(string $text)
  * @method static string renderUserPrompt(string $message, array $context)
  * @method static string renderUserText(string $text)
+ * @method static array|null describeAttachment(string $attachmentId, \Illuminate\Contracts\Auth\Authenticatable $user)
  *
  * @see \OrchestrateXR\SuperBotMan\SuperBotMan
  */

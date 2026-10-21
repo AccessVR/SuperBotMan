@@ -196,6 +196,22 @@ The widget ships light and dark looks, both driven by CSS custom properties (`--
 
 Hosts whose theme lives somewhere none of the modes can see can drive it directly: `window.superbotmanChatWidget.theme('dark')`. A `?theme=dark|light` query on the console URL pins that page at boot.
 
+## Attachments
+
+A visitor can attach one file to a message once you give the widget an attachments endpoint, either widget-wide or on a single page (a page's setting wins):
+
+```php
+'attachments' => ['endpoint' => '/chat-attachments'],
+```
+
+The widget never stores the file itself. It uploads before the message is sent, through three routes your app provides:
+
+- `POST {endpoint}` with `{fileName, size}` returns `{id, name, upload: {url, method, headers}}`. The widget sends the file's bytes to `upload.url` (a presigned storage URL, typically) with exactly those headers.
+- `POST {endpoint}/{id}/finish` is called once the bytes are sent, and returns the status below.
+- `GET {endpoint}/{id}` returns `{id, name, state, ready, failed}`. The widget polls it every two seconds.
+
+Send stays disabled until `ready` is true, so you decide what "ready" means: a file the agent can already read, or one that has merely arrived. The message then carries only the id, and your configurator's `describeAttachment(string $attachmentId, Authenticatable $user): ?array` turns it into something the agent can use. Whatever it returns reaches `renderUserPrompt()` as the context's `attachment` entry; return null for an id the user may not reference.
+
 ## Testing
 
 ```bash
