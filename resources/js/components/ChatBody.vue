@@ -11,10 +11,12 @@ import { useStore } from 'vuex'
 const store = useStore()
 const container = ref(null)
 
-const scrollToBottom = () => {
+// A conversation opens at its latest message. Anything else, such as the list
+// of past conversations, opens at its top, not wherever the last page was left.
+const scrollToStart = () => {
     const el = container.value
     if (el) {
-        el.scrollTop = el.scrollHeight
+        el.scrollTop = el.querySelector('[data-message-id]') ? el.scrollHeight : 0
     }
 }
 
@@ -46,15 +48,19 @@ onMounted(() => {
     observer.observe(el, { childList: true, subtree: true })
 })
 
-// Scroll to bottom when the widget opens with existing messages
 store.watch(
     (state) => state.open,
     (isOpen) => {
         if (isOpen) {
-            nextTick(scrollToBottom)
+            nextTick(scrollToStart)
         }
     }
 )
 
-defineExpose({ scrollToBottom, scrollToNewMessage })
+store.watch(
+    (state) => state.page,
+    () => nextTick(scrollToStart)
+)
+
+defineExpose({ scrollToStart, scrollToNewMessage })
 </script>
