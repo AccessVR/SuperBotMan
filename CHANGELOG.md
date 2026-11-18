@@ -2,6 +2,13 @@
 
 All notable changes to `super-botman` (formerly `botman-chat-sdk`) will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **A message can carry several attachments.** `WebChannel` reads `attachmentIds[]` beside `attachmentId`, `InboundMessage::$attachmentIds` holds them, and `allAttachmentIds()` returns both, once each. The controller describes every one, and the descriptions reach `renderUserPrompt()` as the context's `attachments` list. `attachment` is still set, to the first, so existing hosts are unaffected.
+- **Pasting a file into the composer attaches it.** Pasting a screenshot or a copied file does what picking it with the paperclip does; pasting text still pastes text.
+
 ## [0.4.1] — Step limits
 
 ### Fixed

@@ -212,6 +212,8 @@ The widget never stores the file itself. It uploads before the message is sent, 
 
 Send stays disabled until `ready` is true, so you decide what "ready" means: a file the agent can already read, or one that has merely arrived. The message then carries only the id, and your configurator's `describeAttachment(string $attachmentId, Authenticatable $user): ?array` turns it into something the agent can use. Whatever it returns reaches `renderUserPrompt()` as the context's `attachment` entry; return null for an id the user may not reference.
 
+A client of your own can send several files with one message by posting `attachmentIds[]` alongside (or instead of) `attachmentId`. Every description then arrives in the context's `attachments` list, in order, and the first is still `attachment`.
+
 ## Testing
 
 ```bash

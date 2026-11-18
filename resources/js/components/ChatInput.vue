@@ -56,6 +56,7 @@
             ]"
             @input="onInput"
             @keydown="onKeyDown"
+            @paste="onPaste"
             :placeholder="$store.state.config.placeholderText"
             v-model="$store.state.input.text"
         ></textarea>
@@ -78,6 +79,7 @@
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useStore } from 'vuex'
 import { attachmentsConfig, useAttachmentUpload } from '../composables/useAttachmentUpload'
+import { pastedFile } from '../utils'
 
 const store = useStore()
 const emit = defineEmits(['submit'])
@@ -111,6 +113,21 @@ const onFileChosen = (event) => {
     // Cleared so choosing the same file again still fires change.
     event.target.value = ''
     if (file) {
+        attach(file)
+    }
+}
+
+// A pasted screenshot or copied file attaches, as if it had been picked with
+// the paperclip. Pasted text still goes into the field as usual.
+const onPaste = (event) => {
+    if (!attachmentsEnabled.value) {
+        return
+    }
+
+    const file = pastedFile(event.clipboardData)
+
+    if (file) {
+        event.preventDefault()
         attach(file)
     }
 }

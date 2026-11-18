@@ -36,6 +36,7 @@ class WebChannel implements Channel
             attachment: $request->file('attachment'),
             raw: $request->all(),
             attachmentId: $request->filled('attachmentId') ? (string) $request->input('attachmentId') : null,
+            attachmentIds: array_map('strval', array_filter((array) $request->input('attachmentIds', []), 'is_scalar')),
         );
     }
 

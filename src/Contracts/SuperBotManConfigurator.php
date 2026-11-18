@@ -144,9 +144,10 @@ interface SuperBotManConfigurator
     /**
      * Describe a file the visitor attached to their message, by the id the
      * host's attachments endpoint issued when the widget uploaded it (see the
-     * `attachments` config). The returned array reaches renderUserPrompt() as
-     * the context's `attachment` entry. Return null for an id this user may
-     * not reference, and the attachment is ignored.
+     * `attachments` config). The descriptions of every file on the message
+     * reach renderUserPrompt() as the context's `attachments` list, and the
+     * first one as `attachment` too. Return null for an id this user may not
+     * reference, and the attachment is ignored.
      *
      * @return array<string, mixed>|null
      */

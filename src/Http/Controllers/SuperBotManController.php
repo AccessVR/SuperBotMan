@@ -184,28 +184,32 @@ class SuperBotManController
             }
         }
 
-        if ($attachment = $this->describeAttachment($inbound)) {
-            $base['attachment'] = $attachment;
+        if ($attachments = $this->describeAttachments($inbound)) {
+            $base['attachments'] = $attachments;
+            $base['attachment'] = $attachments[0];
         }
 
         return $base;
     }
 
     /**
-     * The widget uploads an attachment through the host's attachments
-     * endpoint before the message is sent, so a message carries only the
-     * id the host issued. The host turns it back into something the agent
-     * can act on, and the description reaches renderUserPrompt() with the
-     * rest of the context.
+     * Attachments are uploaded through the host's attachments endpoint
+     * before the message is sent, so a message carries only the ids the host
+     * issued. The host turns each back into something the agent can act on,
+     * and the descriptions reach renderUserPrompt() with the rest of the
+     * context. An id the host won't describe for this user is dropped.
      *
-     * @return array<string, mixed>|null
+     * @return array<int, array<string, mixed>>
      */
-    protected function describeAttachment(InboundMessage $inbound): ?array
+    protected function describeAttachments(InboundMessage $inbound): array
     {
-        if ($inbound->attachmentId === null || $inbound->user === null) {
-            return null;
+        if ($inbound->user === null) {
+            return [];
         }
 
-        return SuperBotMan::describeAttachment($inbound->attachmentId, $inbound->user);
+        return array_values(array_filter(array_map(
+            fn (string $id) => SuperBotMan::describeAttachment($id, $inbound->user),
+            $inbound->allAttachmentIds(),
+        )));
     }
 }

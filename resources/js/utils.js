@@ -76,3 +76,25 @@ export const MessageTypes = {
     Video: 'video',
     File: 'file',
 }
+
+/**
+ * The file a paste carries, or null when it carries only text. A screenshot
+ * arrives named "image.png" whatever it shows, so it is given a name that
+ * still tells it apart once it's in someone's library.
+ */
+export const pastedFile = (clipboardData) => {
+    const [file] = clipboardData?.files || []
+
+    if (!file) {
+        return null
+    }
+
+    if (file.name && file.name !== 'image.png') {
+        return file
+    }
+
+    const stamp = new Date().toISOString().slice(0, 19).replace('T', ' at ').replaceAll(':', '.')
+    const extension = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg')
+
+    return new File([file], `Pasted image ${stamp}.${extension}`, { type: file.type })
+}
