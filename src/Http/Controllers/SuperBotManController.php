@@ -12,6 +12,7 @@ use OrchestrateXR\SuperBotMan\AgentRegistration;
 use OrchestrateXR\SuperBotMan\ClientActionBag;
 use OrchestrateXR\SuperBotMan\Contracts\AgentDispatcher;
 use OrchestrateXR\SuperBotMan\Contracts\Channel;
+use OrchestrateXR\SuperBotMan\ConversationParticipant;
 use OrchestrateXR\SuperBotMan\Facades\SuperBotMan;
 use OrchestrateXR\SuperBotMan\InboundMessage;
 use OrchestrateXR\SuperBotMan\Jobs\RunAgentTurn;
@@ -121,7 +122,7 @@ class SuperBotManController
 
         DB::table(config('super-botman.agent_conversations_table', 'agent_conversations'))->insert([
             'id' => $conversationId,
-            config('super-botman.agent_conversations_user_column', 'user_id') => $user->getAuthIdentifier(),
+            ...ConversationParticipant::columns($user),
             'title' => '',
             'created_at' => now(),
             'updated_at' => now(),
@@ -161,7 +162,7 @@ class SuperBotManController
         }
 
         $table = config('super-botman.agent_conversations_table', 'agent_conversations');
-        $userColumn = config('super-botman.agent_conversations_user_column', 'user_id');
+        $userColumn = config('super-botman.agent_conversations_user_column', 'participant_id');
 
         $owns = DB::table($table)
             ->where('id', $conversationId)

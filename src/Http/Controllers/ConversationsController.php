@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use OrchestrateXR\SuperBotMan\ConversationParticipant;
 use OrchestrateXR\SuperBotMan\Facades\SuperBotMan;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -174,7 +175,7 @@ class ConversationsController
 
         DB::table($this->table())->insert([
             'id' => $conversationId,
-            $this->userColumn() => $user->getAuthIdentifier(),
+            ...ConversationParticipant::columns($user),
             'title' => '',
             'created_at' => now(),
             'updated_at' => now(),
@@ -222,7 +223,7 @@ class ConversationsController
 
     protected function userColumn(): string
     {
-        return config('super-botman.agent_conversations_user_column', 'user_id');
+        return config('super-botman.agent_conversations_user_column', 'participant_id');
     }
 
     protected function messagesForeignKey(): string

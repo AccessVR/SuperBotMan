@@ -60,7 +60,7 @@ If you find references to any of the above in this codebase, they're stale and s
 - `src/SuperBotManConfigurator.php` — default implementation of the configurator contract. Host apps typically extend this to override `userId()` and `agentUser()`.
 - `src/Contracts/SuperBotManConfigurator.php` — the host-overridable interface.
 - `src/SuperBotManServiceProvider.php` — auto-discovered Laravel provider; binds the configurator, loads views/migrations/routes, registers the `@superbotman` Blade directive, and (commit 2) walks the AgentRegistry to mount agent routes.
-- `src/Models/AnonymousAgentUser.php` — placeholder Authenticatable for visitors with no host-app user record. Exists so `agent_conversations.user_id` (a non-null FK in the Laravel AI SDK schema) always has a real row to point at.
+- `src/Models/AnonymousAgentUser.php` — placeholder Authenticatable for visitors with no host-app user record. Exists so a visitor's conversations have a persisted participant (`participant_type` + `participant_id` in the Laravel AI SDK schema) to belong to.
 - `database/migrations/` — drop-tables migration for the legacy `chat_*` tables and create-table migration for `super_botman_anonymous_users`.
 - `resources/js/`, `resources/views/`, `resources/css/` — the Vue widget UI (preserved verbatim from prior versions, only identifiers renamed).
 - `routes/web.php` — frame + beacon GET routes for the iframe-based widget, plus the offsite embed loader (`GET {mount}/embed/{key}.js`, outside the web group — cookieless and cacheable).
@@ -100,10 +100,10 @@ That auto-mounts:
 
 ### Anonymous users
 
-`Agent::forUser($user)` and `Agent::continue($id, as: $user)` both require an `Authenticatable`; the SDK has no string-id alternative and `agent_conversations.user_id` is non-null. Two valid host-app patterns:
+`Agent::forUser($user)` and `Agent::continue($id, as: $user)` both require an `Authenticatable`; and SuperBotMan lists and guards conversations by their participant, so every visitor needs one. Two valid host-app patterns:
 
 1. **Host app authenticates anonymous visitors as a real `User`** (e.g. OrchestrateXR's "Anonymous User" account). Override `agentUser()` to just return `Auth::user()`. SuperBotMan's `AnonymousAgentUser` is never instantiated.
-2. **Host app has no anonymous-user concept.** The default `SuperBotManConfigurator::agentUser()` will get-or-create an `AnonymousAgentUser` row keyed by a session uuid and return it. When that visitor later authenticates, the host app should run a "claim conversations" step to reassign `agent_conversations.user_id` from the `AnonymousAgentUser` row to the real user (helper to be added).
+2. **Host app has no anonymous-user concept.** The default `SuperBotManConfigurator::agentUser()` will get-or-create an `AnonymousAgentUser` row keyed by a session uuid and return it. When that visitor later authenticates, the host app should run a "claim conversations" step to reassign the conversations' `participant_type` and `participant_id` from the `AnonymousAgentUser` row to the real user (helper to be added).
 
 ### Wire format (load-bearing)
 

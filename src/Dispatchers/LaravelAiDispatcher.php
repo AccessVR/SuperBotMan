@@ -39,11 +39,7 @@ class LaravelAiDispatcher implements AgentDispatcher
         /** @var Agent $agent */
         $agent = app($agentClass);
 
-        // Wrap the host's Authenticatable so the SDK's persistence
-        // middleware always reads `->id` as the auth identifier,
-        // regardless of the host User model's actual primary key
-        // column name.
-        $participant = new ConversationParticipant($user->getAuthIdentifier());
+        $participant = ConversationParticipant::of($user);
 
         if ($conversationId) {
             $agent->continue($conversationId, $participant);
@@ -61,8 +57,8 @@ class LaravelAiDispatcher implements AgentDispatcher
     }
 
     /**
-     * A turn that reaches its step limit stops with tool calls still
-     * unanswered, usually mid-sentence ("Let me pull a bit more detail…").
+     * A turn that reaches its step limit stops with tool calls it never
+     * ran, usually mid-sentence ("Let me pull a bit more detail…").
      * Saying so, and that the visitor can have it carry on, beats leaving
      * them to guess whether it finished.
      */
@@ -70,12 +66,20 @@ class LaravelAiDispatcher implements AgentDispatcher
     {
         $text = (string) $response->text;
 
-        $unanswered = $response->toolCalls->pluck('id')->diff($response->toolResults->pluck('id'));
-
-        if ($unanswered->isEmpty()) {
+        if (! $this->ranOutOfSteps($response)) {
             return $text;
         }
 
         return trim($text."\n\n".config('super-botman.stepLimitNotice'));
+    }
+
+    /**
+     * A turn finishes on a step that asks for no tools. One whose last step
+     * still asked for some was stopped by its limit: the SDK answers those
+     * calls itself, saying the limit was reached, without running them.
+     */
+    protected function ranOutOfSteps(AgentResponse $response): bool
+    {
+        return filled($response->steps->last()?->toolCalls);
     }
 }

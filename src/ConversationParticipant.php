@@ -2,20 +2,41 @@
 
 namespace OrchestrateXR\SuperBotMan;
 
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
+use Laravel\Ai\Models\Conversation;
+
 /**
- * Tiny adapter the LaravelAiDispatcher passes to the agent's
- * forUser() / continue() methods. The Laravel AI SDK's
- * RememberConversation middleware reads $participant->id as a
- * property when storing agent_conversations.user_id; some host
- * apps (OrchestrateXR specifically) use a non-standard primary
- * key column on their User model (e.g. `Id`), so a raw User
- * passed straight to the SDK ends up with `->id` === null and
- * the foreign key column gets stored as null.
+ * Who a conversation belongs to, the way the Laravel AI SDK records it: a
+ * participant type beside a participant id.
  *
- * Wrapping with this class normalizes the property the SDK
- * reads while preserving the visible auth identifier value.
+ * An Eloquent user is handed to the SDK as itself, which records its morph
+ * class and its key, whatever the key column is called. A user that isn't a
+ * model has neither, so it is handed over as this adapter, whose `id` the
+ * SDK reads.
  */
 final readonly class ConversationParticipant
 {
     public function __construct(public string|int $id) {}
+
+    public static function of(Authenticatable $user): object
+    {
+        return $user instanceof Model ? $user : new self($user->getAuthIdentifier());
+    }
+
+    /**
+     * The columns that name a conversation's owner, for a row written
+     * beside the SDK's own.
+     *
+     * @return array{participant_type: string, participant_id: string|int}
+     */
+    public static function columns(Authenticatable $user): array
+    {
+        $participant = self::of($user);
+
+        return [
+            'participant_type' => Conversation::participantType($participant),
+            'participant_id' => Conversation::participantKey($participant),
+        ];
+    }
 }

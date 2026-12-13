@@ -57,7 +57,7 @@ class ConversationTitler
         try {
             $provider = app(AiManager::class)->textProvider();
 
-            $response = $provider->textGateway()->generateText(
+            $response = $provider->textGenerationLoop()->generate(
                 $provider,
                 $provider->cheapestTextModel(),
                 'Generate a concise 3-5 word title for a conversation that starts with the following message. Respond with only the title, no quotes or punctuation.',

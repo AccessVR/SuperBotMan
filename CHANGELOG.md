@@ -4,6 +4,13 @@ All notable changes to `super-botman` (formerly `botman-chat-sdk`) will be docum
 
 ## [Unreleased]
 
+### Changed
+
+- **Laravel AI 0.11.** Conversations are owned by a polymorphic participant: the SDK's tables hold `participant_type` and `participant_id` where they held `user_id`. SuperBotMan now writes both when it mints a conversation, reads `participant_id` where it read `user_id`, and hands an Eloquent user to the SDK as itself. **Upgrading hosts must run the SDK's 0.10 and 0.11 conversation-table changes** (rename `user_id`, add `participant_type` and `approval_state`) before this release; the [SDK's upgrade guide](https://github.com/laravel/ai/blob/0.x/UPGRADE.md) has the migration. A host that overrides `agent_conversations_user_column` should drop the override.
+- **The step-limit notice reads the turn's steps.** Laravel AI 0.11 answers the calls of a turn's last step itself, so a reply no longer ends with calls unanswered; `LaravelAiDispatcher` now adds `stepLimitNotice` when the last step still asked for tools.
+- **Conversation titles are generated through the SDK's text generation loop**, which replaced the text gateway's `generateText()` in Laravel AI 0.9.
+- `ConversationParticipant` is built with `ConversationParticipant::of($user)`, and wraps only a user that isn't an Eloquent model.
+
 ### Added
 
 - **A message can carry several attachments.** `WebChannel` reads `attachmentIds[]` beside `attachmentId`, `InboundMessage::$attachmentIds` holds them, and `allAttachmentIds()` returns both, once each. The controller describes every one, and the descriptions reach `renderUserPrompt()` as the context's `attachments` list. `attachment` is still set, to the first, so existing hosts are unaffected.

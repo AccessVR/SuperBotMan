@@ -132,16 +132,16 @@ $this->app->singleton(
 );
 ```
 
-If your User model uses a non-standard primary key column, that's already handled — SuperBotMan wraps the user in a `ConversationParticipant` adapter before handing it to the SDK.
+An Eloquent user is handed to the SDK as itself, so its conversations are recorded under its morph class and its key, whatever the key column is called. A user that isn't a model is wrapped in a `ConversationParticipant` adapter that carries its auth identifier.
 
 ## Anonymous visitors
 
 Two patterns are supported out of the box:
 
 1. **Your app already authenticates every visitor as a real `User` row** (e.g. an "Anonymous User" account that unauthenticated sessions get). Override `agentUser()` to return `Auth::user()` and you're done. SuperBotMan never touches its own anonymous table.
-2. **Your app has no anonymous-user concept.** The default configurator will get-or-create a row in `super_botman_anonymous_users` keyed by a session UUID and return that. When the visitor signs in, your app can run a "claim" step to reassign their `agent_conversations.user_id` from the anonymous row to the real user (helper to follow).
+2. **Your app has no anonymous-user concept.** The default configurator will get-or-create a row in `super_botman_anonymous_users` keyed by a session UUID and return that. When the visitor signs in, your app can run a "claim" step to reassign their conversations' `participant_type` and `participant_id` from the anonymous row to the real user (helper to follow).
 
-The Laravel AI SDK requires `agent_conversations.user_id` to be non-null and reference a real Authenticatable; this design is the workaround.
+SuperBotMan lists and guards conversations by their participant, so every visitor needs a real Authenticatable to own theirs; this design provides one.
 
 ## Multi-channel
 

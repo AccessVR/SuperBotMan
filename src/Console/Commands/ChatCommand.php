@@ -109,7 +109,7 @@ class ChatCommand extends Command
         }
 
         $table = config('super-botman.agent_conversations_table', 'agent_conversations');
-        $userColumn = config('super-botman.agent_conversations_user_column', 'user_id');
+        $userColumn = config('super-botman.agent_conversations_user_column', 'participant_id');
 
         $row = DB::table($table)
             ->where($userColumn, $user->getAuthIdentifier())

@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * A placeholder Authenticatable used for visitors who have no host-app
- * user record. Exists only to satisfy the Laravel AI SDK's requirement
- * that agent_conversations.user_id reference a real persisted user.
+ * user record. Exists so their conversations have a persisted participant
+ * to belong to.
  *
  * Host apps that already authenticate anonymous visitors as a real
  * App\Models\User (e.g. via a global "Anonymous User" account) will

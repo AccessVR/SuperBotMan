@@ -12,14 +12,15 @@ use Laravel\Ai\Storage\DatabaseConversationStore;
 
 /**
  * The Laravel AI database store replays every tool call it saved alongside
- * whatever results it saved. A turn that stops at its step limit saves the
- * calls of its last step without their results, and the provider then refuses
- * every later turn in that conversation ("tool_use ids were found without
- * tool_result blocks"), so one long turn ends the conversation for good.
+ * whatever results it saved. Before Laravel AI 0.11 a turn that stopped at its
+ * step limit saved the calls of its last step without their results, and the
+ * provider then refused every later turn in that conversation ("tool_use ids
+ * were found without tool_result blocks"), so one long turn ended the
+ * conversation for good.
  *
- * Replaying only the calls and results that pair up keeps the conversation
- * going, including ones already saved that way. The agent loses nothing it had:
- * an unanswered call never told it anything.
+ * Replaying only the calls and results that pair up keeps conversations saved
+ * that way going. The agent loses nothing it had: an unanswered call never
+ * told it anything.
  */
 class PairedToolHistoryStore extends DatabaseConversationStore
 {
