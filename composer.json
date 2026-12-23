@@ -48,6 +48,9 @@
         "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
     },
     "config": {
+        "platform": {
+            "php": "8.3.99"
+        },
         "sort-packages": true
     },
     "extra": {
